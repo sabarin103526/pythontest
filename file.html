@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Output Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #00d9ff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            background: #2a2a4a;
+            border-radius: 50px;
+            padding: 5px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            border-radius: 50px;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+
+        .question-card {
+            background: #2a2a4a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid #3a3a5a;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #00d9ff;
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.1);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .code-block {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            overflow-x: auto;
+            border-left: 4px solid #00d9ff;
+        }
+
+        .code-block pre {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .answer-section {
+            margin-top: 20px;
+        }
+
+        .answer-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #00d9ff;
+            font-weight: 600;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            background: #1a1a2e;
+            border: 2px solid #3a3a5a;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.2);
+        }
+
+        .answer-input::placeholder {
+            color: #555;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 40px auto;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            border: none;
+            border-radius: 50px;
+            color: #1a1a2e;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #2a2a4a;
+            max-width: 800px;
+            margin: 20px auto;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 2px solid #3a3a5a;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a1a2e, #2a2a4a);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 5px solid;
+        }
+
+        .score-circle.excellent {
+            border-color: #00ff88;
+        }
+
+        .score-circle.good {
+            border-color: #00d9ff;
+        }
+
+        .score-circle.average {
+            border-color: #ffaa00;
+        }
+
+        .score-circle.poor {
+            border-color: #ff4444;
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .stat-box .label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .stat-box.correct .number {
+            color: #00ff88;
+        }
+
+        .stat-box.wrong .number {
+            color: #ff4444;
+        }
+
+        .stat-box.total .number {
+            color: #00d9ff;
+        }
+
+        .results-details h3 {
+            margin-bottom: 20px;
+            color: #00d9ff;
+            font-size: 1.3rem;
+        }
+
+        .result-item {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+
+        .result-item.correct {
+            border-color: #00ff88;
+        }
+
+        .result-item.wrong {
+            border-color: #ff4444;
+        }
+
+        .result-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-q-num {
+            font-weight: bold;
+            color: #00d9ff;
+        }
+
+        .result-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .result-status.correct {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .result-status.wrong {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+        }
+
+        .result-answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .answer-box {
+            padding: 15px;
+            border-radius: 8px;
+            background: #2a2a4a;
+        }
+
+        .answer-box .label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .answer-box pre {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .answer-box.your pre {
+            color: #ffaa00;
+        }
+
+        .answer-box.expected pre {
+            color: #00ff88;
+        }
+
+        .close-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 15px;
+            background: #3a3a5a;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #4a4a6a;
+        }
+
+        .retry-btn {
+            display: block;
+            width: 200px;
+            margin: 15px auto 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: #ff79c6; }
+        .string { color: #f1fa8c; }
+        .number { color: #bd93f9; }
+        .function { color: #50fa7b; }
+        .comment { color: #6272a4; }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-answers {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐍 Python Output Quiz</h1>
+            <p>Test your Python knowledge! Predict the output of each code snippet.</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+
+        <form id="quizForm">
+            <div id="questionsContainer"></div>
+            <button type="submit" class="submit-btn">Submit Quiz</button>
+        </form>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal-overlay" id="resultsModal">
+        <div class="modal-content">
+            <div class="results-header">
+                <div class="score-circle" id="scoreCircle">
+                    <span class="score-number" id="scoreNumber">0%</span>
+                    <span class="score-label">Score</span>
+                </div>
+                <h2 id="resultMessage">Quiz Complete!</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box correct">
+                    <div class="number" id="correctCount">0</div>
+                    <div class="label">Correct</div>
+                </div>
+                <div class="stat-box wrong">
+                    <div class="number" id="wrongCount">0</div>
+                    <div class="label">Wrong</div>
+                </div>
+                <div class="stat-box total">
+                    <div class="number" id="totalCount">30</div>
+                    <div class="label">Total</div>
+                </div>
+            </div>
+
+            <div class="results-details">
+                <h3>📋 Detailed Results</h3>
+                <div id="detailedResults"></div>
+            </div>
+
+            <button class="retry-btn" onclick="retryQuiz()">🔄 Try Again</button>
+            <button class="close-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                code: `a = [1, 2, 3, 4]
+
+for i in range(len(a)):
+    for j in range(i):
+        a[i] += a[j]
+
+print(a)`,
+                answer: "[1, 3, 7, 15]"
+            },
+            {
+                id: 2,
+                code: `a = [1, 2]
+b = a
+c = a[:]
+
+b.append(3)
+c.append(4)
+
+print(a, b, c)`,
+                answer: "[1, 2, 3] [1, 2, 3] [1, 2, 4]"
+            },
+            {
+                id: 3,
+                code: `d = {'a':1,'b':2}
+
+for k in list(d.keys()):
+    d[k*2] = d[k] * 2
+
+print(d)`,
+                answer: "{'a': 1, 'b': 2, 'aa': 2, 'bb': 4}"
+            },
+            {
+                id: 4,
+                code: `s = {1,2,3}
+
+for i in range(3):
+    s.add(i)
+
+print(len(s))
+print(sorted(s))`,
+                answer: "4\n[0, 1, 2, 3]"
+            },
+            {
+                id: 5,
+                code: `a = [(1,2), (3,4)]
+
+a[0] += (5,)
+
+print(a)`,
+                answer: "[(1, 2, 5), (3, 4)]"
+            },
+            {
+                id: 6,
+                code: `count = 0
+
+for i in range(1,5):
+    for j in range(i):
+        count += j
+
+print(count)`,
+                answer: "10"
+            },
+            {
+                id: 7,
+                code: `a = [1,2,3,4]
+
+a[1:3] = [7,8,9]
+
+print(a)`,
+                answer: "[1, 7, 8, 9, 4]"
+            },
+            {
+                id: 8,
+                code: `x = 0
+
+for i in range(3):
+    for j in range(3):
+        if i == j:
+            continue
+        x += 1
+
+print(x)`,
+                answer: "6"
+            },
+            {
+                id: 9,
+                code: `t = (1,2,3,4)
+
+a,*b,c = t
+
+print(a,b,c)`,
+                answer: "1 [2, 3] 4"
+            },
+            {
+                id: 10,
+                code: `d = {
+    1:'A',
+    True:'B',
+    1.0:'C'
+}
+
+print(len(d))
+print(d)`,
+                answer: "1\n{1: 'C'}"
+            },
+            {
+                id: 11,
+                code: `count = 0
+
+for i in range(3):
+    for j in range(3):
+        for k in range(3):
+            if i+j+k == 2:
+                count += 1
+
+print(count)`,
+                answer: "6"
+            },
+            {
+                id: 12,
+                code: `a = [1,2,3]
+
+b = a
+
+a += [4]
+
+b = b + [5]
+
+print(a)
+print(b)`,
+                answer: "[1, 2, 3, 4]\n[1, 2, 3, 4, 5]"
+            },
+            {
+                id: 13,
+                code: `d = {}
+
+for i in range(3):
+    d[i] = []
+
+for k,v in d.items():
+    for j in range(k):
+        v.append(j)
+
+print(d)`,
+                answer: "{0: [], 1: [0], 2: [0, 1]}"
+            },
+            {
+                id: 14,
+                code: `a = [[]] * 3
+
+for i in range(3):
+    a[i].append(i)
+
+print(a)`,
+                answer: "[[0, 1, 2], [0, 1, 2], [0, 1, 2]]"
+            },
+            {
+                id: 15,
+                code: `d = {}
+
+for i in range(3):
+    d[tuple([i])] = i
+
+print(sum(d.values()))`,
+                answer: "3"
+            },
+            {
+                id: 16,
+                code: `x = 100
+
+lst = [x for x in range(5)]
+
+print(x)`,
+                answer: "100"
+            },
+            {
+                id: 17,
+                code: `d = {
+    False: "A",
+    0: "B",
+    0.0: "C"
+}
+
+print(d)`,
+                answer: "{False: 'C'}"
+            },
+            {
+                id: 18,
+                code: `a = [1,2,3]
+b = a
+c = a[:]
+
+a.append(4)
+
+print(b is a)
+print(c is a)
+print(c)`,
+                answer: "True\nFalse\n[1, 2, 3]"
+            },
+            {
+                id: 19,
+                code: `t = ([1,2], [3,4])
+
+t[0].append(5)
+
+print(t)`,
+                answer: "([1, 2, 5], [3, 4])"
+            },
+            {
+                id: 20,
+                code: `res = []
+
+for i in range(3):
+    for j in range(i):
+        for k in range(j):
+            res.append((i,j,k))
+
+print(len(res))`,
+                answer: "1"
+            },
+            {
+                id: 21,
+                code: `a = [[1]] * 2
+
+a[0] += [2]
+
+print(a)`,
+                answer: "[[1, 2], [1, 2]]"
+            },
+            {
+                id: 22,
+                code: `a = [(1,2), (1,1), (0,5), (2,0)]
+
+print(sorted(a))`,
+                answer: "[(0, 5), (1, 1), (1, 2), (2, 0)]"
+            },
+            {
+                id: 23,
+                code: `d = {}
+
+for i in range(3):
+    d[i] = {}
+
+    for j in range(i):
+        d[i][j] = i*j
+
+print(d)`,
+                answer: "{0: {}, 1: {0: 0}, 2: {0: 0, 1: 2}}"
+            },
+            {
+                id: 24,
+                code: `a = [1,2,3]
+
+print(a.append(4))
+print(a)`,
+                answer: "None\n[1, 2, 3, 4]"
+            },
+            {
+                id: 25,
+                code: `a = [1, 2, 3]
+
+for i in a:
+    if i == 2:
+        a.append(4)
+
+print(a)`,
+                answer: "[1, 2, 3, 4]"
+            },
+            {
+                id: 26,
+                code: `a = [1]
+
+for i in a:
+    if i < 5:
+        a.append(i+1)
+
+print(a)`,
+                answer: "[1, 2, 3, 4, 5]"
+            },
+            {
+                id: 27,
+                code: `d = {i:i*i for i in range(5)}
+
+for k in list(d):
+    if k % 2:
+        del d[k]
+
+print(d)`,
+                answer: "{0: 0, 2: 4, 4: 16}"
+            },
+            {
+                id: 28,
+                code: `a = [1,2,3]
+
+b = [a]*3
+
+b[0][0] = 100
+
+print(b)
+print(a)`,
+                answer: "[[100, 2, 3], [100, 2, 3], [100, 2, 3]]\n[100, 2, 3]"
+            },
+            {
+                id: 29,
+                code: `data = {}
+
+for i in range(3):
+    data[i] = lambda: i
+
+print(data[0](), data[1](), data[2]())`,
+                answer: "2 2 2"
+            },
+            {
+                id: 30,
+                code: `d = {}
+
+d[3] = 'C'
+d[1] = 'A'
+d[2] = 'B'
+
+print(list(d.keys()))`,
+                answer: "[3, 1, 2]"
+            }
+        ];
+
+        // Normalize answer for comparison
+        function normalizeAnswer(str) {
+            return str
+                .trim()
+                .replace(/\s+/g, ' ')
+                .replace(/\s*:\s*/g, ': ')
+                .replace(/\s*,\s*/g, ', ')
+                .replace(/\(\s+/g, '(')
+                .replace(/\s+\)/g, ')')
+                .replace(/\[\s+/g, '[')
+                .replace(/\s+\]/g, ']')
+                .replace(/\{\s+/g, '{')
+                .replace(/\s+\}/g, '}')
+                .replace(/"\s*:\s*/g, '": ')
+                .replace(/'\s*:\s*/g, "': ")
+                .toLowerCase();
+        }
+
+        // Check if answers match
+        function checkAnswer(userAnswer, correctAnswer) {
+            const normalizedUser = normalizeAnswer(userAnswer);
+            const normalizedCorrect = normalizeAnswer(correctAnswer);
+            
+            // Direct match
+            if (normalizedUser === normalizedCorrect) return true;
+            
+            // Handle multi-line answers
+            const userLines = userAnswer.trim().split('\n').map(l => normalizeAnswer(l)).join(' ');
+            const correctLines = correctAnswer.trim().split('\n').map(l => normalizeAnswer(l)).join(' ');
+            
+            return userLines === correctLines;
+        }
+
+        // Render questions
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <span class="question-number">Question ${q.id}</span>
+                    <div class="code-block">
+                        <pre>${escapeHtml(q.code)}</pre>
+                    </div>
+                    <div class="answer-section">
+                        <label for="answer-${q.id}">Your Answer (Output):</label>
+                        <textarea 
+                            class="answer-input" 
+                            id="answer-${q.id}" 
+                            name="answer-${q.id}"
+                            placeholder="Type the expected output here..."
+                            oninput="updateProgress()"
+                        ></textarea>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const inputs = document.querySelectorAll('.answer-input');
+            let filled = 0;
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') filled++;
+            });
+            const percentage = Math.round((filled / questions.length) * 100);
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+        }
+
+        // Handle form submission
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let correct = 0;
+            let wrong = 0;
+            const results = [];
+
+            questions.forEach(q => {
+                const userAnswer = document.getElementById(`answer-${q.id}`).value;
+                const isCorrect = checkAnswer(userAnswer, q.answer);
+                
+                if (isCorrect) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+
+                results.push({
+                    id: q.id,
+                    code: q.code,
+                    userAnswer: userAnswer || '(No answer)',
+                    correctAnswer: q.answer,
+                    isCorrect: isCorrect
+                });
+            });
+
+            displayResults(correct, wrong, results);
+        });
+
+        // Display results
+        function displayResults(correct, wrong, results) {
+            const total = questions.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            // Update score circle
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreNumber = document.getElementById('scoreNumber');
+            scoreNumber.textContent = percentage + '%';
+
+            // Set score color
+            scoreCircle.className = 'score-circle';
+            if (percentage >= 80) {
+                scoreCircle.classList.add('excellent');
+            } else if (percentage >= 60) {
+                scoreCircle.classList.add('good');
+            } else if (percentage >= 40) {
+                scoreCircle.classList.add('average');
+            } else {
+                scoreCircle.classList.add('poor');
+            }
+
+            // Update message
+            const messages = {
+                excellent: '🎉 Excellent! You really know Python!',
+                good: '👍 Good job! Keep practicing!',
+                average: '📚 Not bad! Review the concepts.',
+                poor: '💪 Keep learning! Practice makes perfect.'
+            };
+
+            const resultMessage = document.getElementById('resultMessage');
+            if (percentage >= 80) resultMessage.textContent = messages.excellent;
+            else if (percentage >= 60) resultMessage.textContent = messages.good;
+            else if (percentage >= 40) resultMessage.textContent = messages.average;
+            else resultMessage.textContent = messages.poor;
+
+            // Update stats
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('totalCount').textContent = total;
+
+            // Detailed results
+            const detailedContainer = document.getElementById('detailedResults');
+            detailedContainer.innerHTML = '';
+
+            results.forEach(result => {
+                const item = document.createElement('div');
+                item.className = `result-item ${result.isCorrect ? 'correct' : 'wrong'}`;
+                item.innerHTML = `
+                    <div class="result-item-header">
+                        <span class="result-q-num">Question ${result.id}</span>
+                        <span class="result-status ${result.isCorrect ? 'correct' : 'wrong'}">
+                            ${result.isCorrect ? '✓ Correct' : '✗ Wrong'}
+                        </span>
+                    </div>
+                    <div class="result-answers">
+                        <div class="answer-box your">
+                            <div class="label">Your Answer</div>
+                            <pre>${escapeHtml(result.userAnswer)}</pre>
+                        </div>
+                        <div class="answer-box expected">
+                            <div class="label">Expected Answer</div>
+                            <pre>${escapeHtml(result.correctAnswer)}</pre>
+                        </div>
+                    </div>
+                `;
+                detailedContainer.appendChild(item);
+            });
+
+            // Show modal
+            document.getElementById('resultsModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('resultsModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Retry quiz
+        function retryQuiz() {
+            closeModal();
+            document.querySelectorAll('.answer-input').forEach(input => {
+                input.value = '';
+            });
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Close modal on outside click
+        document.getElementById('resultsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        renderQuestions();
+    </script>
+</body>
+</html>
